@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import BookingBar from "./BookingBar.jsx";
 
 const WHATSAPP = "27827955194";
 
@@ -66,6 +67,7 @@ function Hero({ onChoose }) {
   }, []);
   return (
     <section id="home" className="hero">
+      <div className="slides">
       {SLIDES.map((s, n) => (
         <Photo key={n} src={s.img} className={`slide s${n} ${n === i ? "on" : ""}`}>
           <div className="shade" />
@@ -84,6 +86,8 @@ function Hero({ onChoose }) {
       <div className="dots">
         {SLIDES.map((_, n) => <button key={n} className={n === i ? "on" : ""} aria-label={`Slide ${n + 1}`} onClick={() => setI(n)} />)}
       </div>
+    </div>
+      <BookingBar />
     </section>
   );
 }
