@@ -8,13 +8,15 @@ const IMG = {
   hero1: "/images/hero-jet-sunset.jpg",
   hero2: "/images/hero-handshake-tarmac.jpg",
   hero3: "/images/hero-global-flight.jpg",
+  hero4: "/images/hero-private-charter.jpg",
   about: "/images/about-cockpit.jpg",
 };
 
 const SLIDES = [
-  { img: IMG.hero1, title: "Welcome to Arbee Jets", text: "An independent aircraft acquisition company connecting global buyers with exceptional aircraft.", cta: "services" },
-  { img: IMG.hero2, title: "Sell your aircraft", text: "Individual owner or dealership, we find the right buyer for your aircraft, quietly and efficiently.", cta: "services" },
-  { img: IMG.hero3, title: "Your aircraft, found", text: "Through our worldwide network of dealers, we locate the aircraft that matches your needs.", cta: "contact" },
+  { img: IMG.hero1, title: "Welcome to Arbee Jets", text: "An independent aircraft acquisition company connecting global buyers with exceptional aircraft, with private charter flights arranged worldwide." },
+  { img: IMG.hero2, title: "Sell your aircraft", text: "Individual owner or dealership, we find the right buyer for your aircraft, quietly and efficiently.", mode: "seller", btn: "Find a buyer" },
+  { img: IMG.hero4, title: "Private charter", text: "Fly privately within South Africa, across Africa or internationally. Tell us where and when, and we arrange the flight.", mode: "charter", btn: "Request a charter" },
+  { img: IMG.hero3, title: "Your aircraft, found", text: "Through our worldwide network of dealers, we locate the aircraft that matches your needs." },
 ];
 
 const NAV = [["home", "Home"], ["about", "About us"], ["services", "Our services"], ["contact", "Contact us"]];
@@ -56,7 +58,7 @@ function Header() {
   );
 }
 
-function Hero() {
+function Hero({ onChoose }) {
   const [i, setI] = useState(0);
   useEffect(() => {
     const t = setInterval(() => setI((n) => (n + 1) % SLIDES.length), 7000);
@@ -72,7 +74,9 @@ function Hero() {
             <p>{s.text}</p>
             <div className="btns">
               <button className="btn solid" onClick={() => go("services")}>Our services</button>
-              <button className="btn" onClick={() => go("contact")}>Contact us</button>
+              {s.mode
+                ? <button className="btn" onClick={() => onChoose(s.mode)}>{s.btn}</button>
+                : <button className="btn" onClick={() => go("contact")}>Contact us</button>}
             </div>
           </div>
         </Photo>
@@ -89,7 +93,7 @@ function Services({ onChoose }) {
     <section id="services" className="section services">
       <div className="wrap">
         <h2>Our services</h2>
-        <p className="lead">Two ways we put aircraft in the right hands, whichever side of the deal you are on.</p>
+        <p className="lead">Buying, selling or flying, we connect you with the right aircraft through our global network.</p>
         <div className="svc-grid">
           <article>
             <h3>Aircraft acquisition</h3>
@@ -115,6 +119,18 @@ function Services({ onChoose }) {
             </ul>
             <button className="btn dark" onClick={() => onChoose("seller")}>Find a buyer</button>
           </article>
+          <article>
+            <h3>Private charter</h3>
+            <p className="who">For travellers</p>
+            <p>Need to fly privately? Tell us where and when, and we arrange your flight with licensed charter operators, within South Africa, across Africa or internationally.</p>
+            <ul>
+              <li>Charters within South Africa and Africa</li>
+              <li>International flights</li>
+              <li>Quotes tailored to your trip</li>
+              <li>One point of contact from request to landing</li>
+            </ul>
+            <button className="btn dark" onClick={() => onChoose("charter")}>Request a charter</button>
+          </article>
         </div>
       </div>
     </section>
@@ -129,8 +145,8 @@ function About() {
         <div>
           <h2>About us</h2>
           <p className="lead">Independent by design. Connected everywhere.</p>
-          <p>Arbee Jets is an independent aircraft acquisition company. We do not own aircraft or hangars, which means we have no stock to push. Our only job is matching you with the right aircraft.</p>
-          <p>Through our relationships with aircraft dealers across the globe, we can source from a far wider market than any single seller offers. Whether you are buying your first aircraft or selling one from a fleet, you get honest advice and a direct line to the people who make deals happen.</p>
+          <p>Arbee Jets is an independent aircraft acquisition company. We do not own aircraft or hangars, which means we have no stock to push. Our only job is matching you with the right aircraft, the right buyer or the right flight.</p>
+          <p>Through our relationships with aircraft dealers and licensed charter operators across the globe, we can source from a far wider market than any single seller offers. Whether you are buying your first aircraft, selling one from a fleet, or need a private charter within South Africa, across Africa or internationally, you get honest advice and a direct line to the people who make it happen.</p>
           <div className="values">
             <div><strong>Independent</strong><span>No inventory, no bias.</span></div>
             <div><strong>Global</strong><span>Dealers on every continent.</span></div>
@@ -148,6 +164,12 @@ const BUYER_STEPS = [
   { key: "location", q: "Where in the world do you live?", ph: "City and country", type: "text", btn: "Send to Arbee Jets" },
 ];
 
+const CHARTER_STEPS = [
+  { key: "route", q: "Where would you like to fly from and to?", ph: "e.g. Johannesburg to Cape Town", type: "text", btn: "Continue" },
+  { key: "dates", q: "When are you flying, and how many passengers?", ph: "e.g. 12 March, 4 passengers", type: "text", btn: "Continue" },
+  { key: "name", q: "What is your name?", ph: "Full name", type: "text", btn: "Send to Arbee Jets" },
+];
+
 const SELLER_STEPS = [
   { key: "name", q: "What is your name?", ph: "Full name", type: "text", btn: "Continue" },
   { key: "aircraft", q: "What aircraft are you selling?", ph: "e.g. 2015 Cessna Citation CJ3", type: "text", btn: "Continue" },
@@ -155,16 +177,19 @@ const SELLER_STEPS = [
 ];
 
 function Contact({ mode }) {
-  const STEPS = mode === "seller" ? SELLER_STEPS : BUYER_STEPS;
+  const STEPS = mode === "seller" ? SELLER_STEPS : mode === "charter" ? CHARTER_STEPS : BUYER_STEPS;
   const [step, setStep] = useState(0);
-  const [vals, setVals] = useState({ name: "", budget: "", aircraft: "", location: "" });
+  const [vals, setVals] = useState({ name: "", budget: "", aircraft: "", route: "", dates: "", location: "" });
   const [done, setDone] = useState(false);
   const [err, setErr] = useState("");
 
   const msg = () =>
     mode === "seller"
       ? `Hello Arbee Jets, I would like to sell an aircraft.\n\nName: ${vals.name}\nAircraft: ${vals.aircraft}\nLocation: ${vals.location}`
+      : mode === "charter"
+      ? `Hello Arbee Jets, I would like to request a private charter.\n\nName: ${vals.name}\nRoute: ${vals.route}\nDate and passengers: ${vals.dates}`
       : `Hello Arbee Jets, I would like to enquire about an aircraft.\n\nName: ${vals.name}\nBudget: ${vals.budget}\nLocation: ${vals.location}`;
+
   const link = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg())}`;
 
   const submit = (e) => {
@@ -219,7 +244,7 @@ function Footer() {
         <div>
           <h4>Contact</h4>
           <p><a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer">WhatsApp +27 82 795 5194</a></p>
-          <p><a href="mailto:info@arbeejets.com">info@arbeejets.co.za</a></p>
+          <p><a href="mailto:info@arbeejets.co.za">info@arbeejets.co.za</a></p>
         </div>
         <div>
           <h4>Explore</h4>
@@ -234,5 +259,5 @@ function Footer() {
 export default function App() {
   const [mode, setMode] = useState("buyer");
   const choose = (m) => { setMode(m); setTimeout(() => go("contact"), 50); };
-  return (<><Header /><Hero /><Services onChoose={choose} /><About /><Contact key={mode} mode={mode} /><Footer /></>);
+  return (<><Header /><Hero onChoose={choose} /><Services onChoose={choose} /><About /><Contact key={mode} mode={mode} /><Footer /></>);
 }

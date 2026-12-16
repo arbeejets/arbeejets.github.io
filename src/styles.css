@@ -29,6 +29,7 @@ nav button:hover{border-color:var(--brass)}
 .s0{background-image:linear-gradient(160deg,#1b3c5c,#e08a4a 130%)}
 .s1{background-image:linear-gradient(160deg,#0f2236,#3f6385)}
 .s2{background-image:linear-gradient(160deg,#0a1726,#2d5a7e)}
+.s3{background-image:linear-gradient(160deg,#0a1726,#3a5f7a)}
 .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,23,38,.82),rgba(10,23,38,.25) 70%)}
 .slide-copy{position:relative;max-width:1160px;width:100%;margin:0 auto;padding:0 40px;color:#fff}
 .slide-copy h1{font-size:clamp(2.8rem,6.5vw,5.4rem);max-width:14ch;margin-bottom:20px}
@@ -49,9 +50,9 @@ nav button:hover{border-color:var(--brass)}
 /* sections */
 .section{padding:110px 0}
 .services{background:var(--mist)}
-.svc-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
-.svc-grid article{background:#fff;padding:44px;display:flex;flex-direction:column;border-top:4px solid var(--brass)}
-.svc-grid h3{font-size:2.1rem}
+.svc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.svc-grid article{background:#fff;padding:32px;display:flex;flex-direction:column;border-top:4px solid var(--brass)}
+.svc-grid h3{font-size:1.9rem}
 .who{color:var(--steel);font-weight:600;margin:4px 0 16px}
 .svc-grid ul{margin:20px 0 32px;padding-left:20px;flex:1}
 .svc-grid li{margin-bottom:6px}
@@ -89,6 +90,7 @@ footer a{color:inherit;text-decoration:none}
 footer a:hover{color:var(--brass)}
 .copy{text-align:center;margin-top:56px;font-size:.85rem;color:#6f869b}
 
+@media(max-width:1100px){.svc-grid{grid-template-columns:1fr}}
 @media(max-width:900px){
   .header,.header.solid{padding:12px 20px}
   .logo img{height:48px}.header.solid .logo img{height:42px}
