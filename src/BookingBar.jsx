@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { getCountries, getCountryCallingCode } from "libphonenumber-js/min";
 
 const WHATSAPP = "27827955194";
@@ -148,6 +148,84 @@ function EnquiryModal({ trip, onClose }) {
   );
 }
 
+const pad = (n) => String(n).padStart(2, "0");
+const CHEV = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>;
+
+function Month({ y, m, today, depart, ret, end, onPick, onHover }) {
+  const lead = (new Date(y, m, 1).getDay() + 6) % 7; /* weeks start on Monday */
+  const n = new Date(y, m + 1, 0).getDate();
+  const cells = [...Array(lead).fill(0), ...Array.from({ length: n }, (_, i) => i + 1)];
+  const range = depart && end && end > depart;
+  return (
+    <div className="mon">
+      <h4>{new Date(y, m, 1).toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</h4>
+      <div className="dow">{["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((d) => <span key={d}>{d}</span>)}</div>
+      <div className="days">
+        {cells.map((d, i) => {
+          if (!d) return <span key={i} />;
+          const k = `${y}-${pad(m + 1)}-${pad(d)}`;
+          const st = k === depart, en = k === ret;
+          const band = range && k > depart && k < end ? " in" : range && k === depart ? " bs" : range && k === end ? " be" : "";
+          return (
+            <div key={i} className={`cell${band}`}>
+              <button type="button" disabled={k < today} className={st || en ? "sel" : ""}
+                aria-pressed={st || en} aria-label={new Date(k + "T12:00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
+                onClick={() => onPick(k)} onMouseEnter={() => onHover(k)}>{d}</button>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function DatePicker({ depart, ret, oneWay, today, step, setStep, onChange, onClose }) {
+  const ref = useRef(null);
+  const [ty, tm] = today.split("-").map(Number);
+  const [by, bm] = depart ? depart.split("-").map(Number) : [ty, tm];
+  const [view, setView] = useState({ y: by, m: bm - 1 });
+  const [hover, setHover] = useState("");
+  useEffect(() => {
+    const down = (e) => { if (ref.current && !ref.current.contains(e.target) && !e.target.closest(".datef")) onClose(); };
+    const esc = (e) => e.key === "Escape" && onClose();
+    document.addEventListener("mousedown", down);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", down); document.removeEventListener("keydown", esc); };
+  }, [onClose]);
+
+  const pick = (d) => {
+    if (oneWay) { onChange(d, ""); onClose(); return; }
+    if (step === "depart" || !depart || d < depart) { onChange(d, ""); setStep("return"); return; }
+    onChange(depart, d);
+  };
+  const shift = (n) => { const x = new Date(view.y, view.m + n, 1); setView({ y: x.getFullYear(), m: x.getMonth() }); };
+  const next = new Date(view.y, view.m + 1, 1);
+  const end = ret || (!oneWay && step === "return" && depart ? hover : "");
+  const atStart = view.y === ty && view.m === tm - 1;
+  const box = (id, label, val) => (
+    <button type="button" className={`dp-box ${step === id ? "on" : ""}`} onClick={() => setStep(id)}>
+      <small>{label}</small><span>{val ? fmt(val) : "Select"}</span>
+    </button>
+  );
+  return (
+    <div className="dp" ref={ref} role="dialog" aria-label="Choose travel dates" onMouseLeave={() => setHover("")}>
+      <div className="dp-head">
+        {box("depart", "Depart", depart)}
+        {!oneWay && box("return", "Return", ret)}
+        <button type="button" className="dp-done" onClick={onClose}>Done</button>
+      </div>
+      <div className="dp-body">
+        <Month y={view.y} m={view.m} today={today} depart={depart} ret={ret} end={end} onPick={pick} onHover={setHover} />
+        <Month y={next.getFullYear()} m={next.getMonth()} today={today} depart={depart} ret={ret} end={end} onPick={pick} onHover={setHover} />
+        <div className="dp-nav">
+          <button type="button" aria-label="Previous month" disabled={atStart} onClick={() => shift(-1)}>‹</button>
+          <button type="button" aria-label="Next month" onClick={() => shift(1)}>›</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function BookingBar() {
   const [list, setList] = useState([]);
   const [type, setType] = useState("round");
@@ -157,7 +235,9 @@ export default function BookingBar() {
   const [depart, setDepart] = useState("");
   const [ret, setRet] = useState("");
   const [open, setOpen] = useState(false);
-  const dId = useId(), rId = useId();
+  const [dp, setDp] = useState(false);
+  const [step, setStep] = useState("depart");
+  const closeDp = useCallback(() => setDp(false), []);
   const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const ready = from.trim().length > 1 && to.trim().length > 1 && depart && (type === "oneway" || ret);
   const load = () => loadAirports().then(setList);
@@ -183,16 +263,18 @@ export default function BookingBar() {
           <AirportField label="From" ph="Origin" value={from} onChange={setFrom} list={list} onLoad={load} />
           <button type="button" className="swap" aria-label="Swap origin and destination" onClick={() => { setFrom(to); setTo(from); }}>⇄</button>
           <AirportField label="To" ph="Destination" value={to} onChange={setTo} list={list} onLoad={load} />
-          <div className="field">
-            <label htmlFor={dId}>Depart</label>
-            <input id={dId} type="date" min={today} value={depart}
-              onChange={(e) => { setDepart(e.target.value); if (ret && e.target.value > ret) setRet(""); }} />
-          </div>
-          <div className={`field ${type === "oneway" ? "off" : ""}`}>
-            <label htmlFor={rId}>Return</label>
-            <input id={rId} type="date" min={depart || today} value={ret} disabled={type === "oneway"} onChange={(e) => setRet(e.target.value)} />
-          </div>
+          <button type="button" className={`datef ${dp && step === "depart" ? "act" : ""}`} onClick={() => { setStep("depart"); setDp(true); }}>
+            <span className="lbl">Depart</span>
+            <span className={`val ${depart ? "" : "ph"}`}>{depart ? fmt(depart) : "Select"}</span>{CHEV}
+          </button>
+          <button type="button" className={`datef ${type === "oneway" ? "off" : ""} ${dp && step === "return" ? "act" : ""}`} disabled={type === "oneway"}
+            onClick={() => { setStep(depart ? "return" : "depart"); setDp(true); }}>
+            <span className="lbl">Return</span>
+            <span className={`val ${ret ? "" : "ph"}`}>{ret ? fmt(ret) : "Select"}</span>{CHEV}
+          </button>
           <button className="go" type="submit" disabled={!ready} aria-label="Continue to your details">→</button>
+          {dp && <DatePicker depart={depart} ret={ret} oneWay={type === "oneway"} today={today} step={step} setStep={setStep}
+            onChange={(d, r) => { setDepart(d); setRet(r); }} onClose={closeDp} />}
         </form>
       </div>
       {open && <EnquiryModal trip={{ from, to, type, depart, ret, pax }} onClose={() => setOpen(false)} />}
