@@ -243,7 +243,7 @@ function Footer() {
       <div className="wrap foot-grid">
         <div>
           <h4>Who we are</h4>
-          <p>Arbee Jets is an independent aircraft acquisition company connecting global buyers with exceptional aircraft, and sellers with the right buyers.</p>
+          <p>Arbee Jets is an independent aircraft acquisition and private charter company. We connect global buyers with exceptional aircraft, sellers with the right buyers, and travellers with the right flight, within South Africa, across Africa and around the world.</p>
         </div>
         <div>
           <h4>Contact</h4>
