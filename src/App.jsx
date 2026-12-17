@@ -14,7 +14,7 @@ const IMG = {
 };
 
 const SLIDES = [
-  { img: IMG.hero1, title: "Welcome to Arbee Jets", text: "An independent aircraft acquisition company connecting global buyers with exceptional aircraft, with private charter flights arranged worldwide." },
+  { img: IMG.hero1, title: "Exploring more with you", text: "An independent aircraft acquisition company connecting global buyers with exceptional aircraft, with private charter flights arranged worldwide." },
   { img: IMG.hero2, title: "Sell your aircraft", text: "Individual owner or dealership, we find the right buyer for your aircraft, quietly and efficiently.", mode: "seller", btn: "Find a buyer" },
   { img: IMG.hero4, title: "Private charter", text: "Fly privately within South Africa, across Africa or internationally. Tell us where and when, and we arrange the flight.", mode: "charter", btn: "Request a charter" },
   { img: IMG.hero3, title: "Your aircraft, found", text: "Through our worldwide network of dealers, we locate the aircraft that matches your needs." },
