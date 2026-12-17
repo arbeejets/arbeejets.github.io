@@ -14,7 +14,7 @@ const IMG = {
 };
 
 const SLIDES = [
-  { img: IMG.hero1, title: "Exploring more with you", text: "An independent aircraft acquisition company connecting global buyers with exceptional aircraft, with private charter flights arranged worldwide." },
+  { img: IMG.hero1, title: "Welcome to Arbee Jets", text: "An independent aircraft acquisition company connecting global buyers with exceptional aircraft, with private charter flights arranged worldwide." },
   { img: IMG.hero2, title: "Sell your aircraft", text: "Individual owner or dealership, we find the right buyer for your aircraft, quietly and efficiently.", mode: "seller", btn: "Find a buyer" },
   { img: IMG.hero4, title: "Private charter", text: "Fly privately within South Africa, across Africa or internationally. Tell us where and when, and we arrange the flight.", mode: "charter", btn: "Request a charter" },
   { img: IMG.hero3, title: "Your aircraft, found", text: "Through our worldwide network of dealers, we locate the aircraft that matches your needs." },
@@ -141,11 +141,41 @@ function Services({ onChoose }) {
   );
 }
 
+/* Add your real partners here. Logos go in /public/images/partners/ (PNG with a transparent background).
+   The strip stays hidden while this list is empty. If a logo file is missing, the company name is shown as text. */
+const PARTNERS = [
+   { name: "Building a global network of operators and dealers", url: "https://arbeejets.github.io" },
+];
+
+function PartnerLogo({ p }) {
+  const [ok, setOk] = useState(Boolean(p.logo));
+  const inner = ok
+    ? <img src={p.logo} alt={p.name} onError={() => setOk(false)} />
+    : <span className="p-name">{p.name}</span>;
+  return p.url
+    ? <a href={p.url} target="_blank" rel="noopener noreferrer" aria-label={p.name}>{inner}</a>
+    : inner;
+}
+
+function Partners() {
+  if (!PARTNERS.length) return null;
+  return (
+    <section className="partners" aria-label="Our partners">
+      <div className="wrap">
+        <p className="p-label">Our Partners</p>
+        <ul>
+          {PARTNERS.map((p) => <li key={p.name}><PartnerLogo p={p} /></li>)}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 function About() {
   return (
     <section id="about" className="section about">
       <div className="wrap about-grid">
-        <Photo src={IMG.about} className="about-img" />
+        <video className="about-img about-video" src="/videos/about.mp4" poster="/images/about-cockpit.jpg" autoPlay muted loop playsInline preload="metadata" aria-label="Private jet video" />
         <div>
           <h2>About us</h2>
           <p className="lead">Independent by design. Connected everywhere.</p>
@@ -243,7 +273,7 @@ function Footer() {
       <div className="wrap foot-grid">
         <div>
           <h4>Who we are</h4>
-          <p>Arbee Jets is an independent aircraft acquisition and private charter company. We connect global buyers with exceptional aircraft, sellers with the right buyers, and travellers with the right flight, within South Africa, across Africa and around the world.</p>
+          <p>Arbee Jets is an independent aircraft acquisition company connecting global buyers with exceptional aircraft, and sellers with the right buyers.</p>
         </div>
         <div>
           <h4>Contact</h4>
@@ -263,5 +293,5 @@ function Footer() {
 export default function App() {
   const [mode, setMode] = useState("buyer");
   const choose = (m) => { setMode(m); setTimeout(() => go("contact"), 50); };
-  return (<><Header /><Hero onChoose={choose} /><Services onChoose={choose} /><About /><Contact key={mode} mode={mode} /><Footer /></>);
+  return (<><Header /><Hero onChoose={choose} /><Services onChoose={choose} /><Partners /><About /><Contact key={mode} mode={mode} /><Footer /></>);
 }

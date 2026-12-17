@@ -228,3 +228,4 @@ footer a:hover{color:var(--brass)}
   .mon+.mon{display:none}
   .dp-nav{top:14px;right:16px}
 }
+.about-img.about-video{display:block;width:100%;aspect-ratio:4/5;object-fit:cover !important}
