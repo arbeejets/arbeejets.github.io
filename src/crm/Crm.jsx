@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { initializeApp } from "firebase/app";
 import { GoogleAuthProvider, getAuth, onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
-import { addDoc, collection, deleteDoc, doc, getFirestore, limit, onSnapshot, orderBy, query, setDoc, updateDoc } from "firebase/firestore";
+import { addDoc, collection, deleteDoc, doc, getFirestore, limit, onSnapshot, orderBy, query, setDoc, updateDoc, writeBatch } from "firebase/firestore";
 import { FIREBASE, USERS } from "./config.js";
 
 const app = initializeApp(FIREBASE);
@@ -107,6 +107,8 @@ function Board({ email }) {
   const [open, setOpen] = useState(null);
   const [drag, setDrag] = useState(null);
   const [newTab, setNewTab] = useState("");
+  const [arrange, setArrange] = useState(false);
+  const [dragCol, setDragCol] = useState(null);
   const [err, setErr] = useState("");
 
   useEffect(() => {
@@ -137,6 +139,16 @@ function Board({ email }) {
     if (window.confirm(`Delete the “${c.name}” tab?`)) deleteDoc(doc(db, "columns", c.id));
   };
 
+  const reorder = (from, to) => {
+    if (!from || !to || from === to) return;
+    const fi = cols.findIndex((c) => c.id === from), ti = cols.findIndex((c) => c.id === to);
+    const ids = cols.map((c) => c.id).filter((id) => id !== from);
+    ids.splice(ids.indexOf(to) + (fi < ti ? 1 : 0), 0, from);
+    const b = writeBatch(db);
+    ids.forEach((id, i) => b.update(doc(db, "columns", id), { order: i }));
+    b.commit();
+  };
+
   const shown = (t) => who === "all" || (who === "none" ? !t.assignee : t.assignee === who);
   const openTask = tasks.find((t) => t.id === open);
   const td = todayStr();
@@ -149,26 +161,35 @@ function Board({ email }) {
             <button key={k} className={who === k ? "on" : ""} onClick={() => setWho(k)}>{l}</button>
           ))}
         </div>
+        <div className="tools">
+        <button type="button" className={`btn ${arrange ? "gold" : "ghost"}`} onClick={() => setArrange(!arrange)}>{arrange ? "Done arranging" : "Arrange tabs"}</button>
         <form className="newtab" onSubmit={addTab}>
           <input value={newTab} onChange={(e) => setNewTab(e.target.value)} placeholder="New tab name" aria-label="New tab name" />
           <button className="btn gold" type="submit">Add tab</button>
         </form>
+        </div>
       </div>
       {err && <p className="err banner">{err}</p>}
+      {arrange && <p className="hint">Arranging tabs: drag a tab by its handle or use the arrows. Tasks are locked until you press “Done arranging”.</p>}
       <div className="layout">
         <div className="board">
-          {cols.map((c) => {
+          {cols.map((c, ci) => {
             const list = tasks.filter((t) => t.colId === c.id && shown(t)).sort((a, b) => (a.order || 0) - (b.order || 0));
             const finished = /complete|done/i.test(c.name);
             return (
-              <section key={c.id} className="col" onDragOver={(e) => e.preventDefault()}
-                onDrop={() => { const t = tasks.find((x) => x.id === drag); if (t) moveTask(email, t, c); setDrag(null); }}>
+              <section key={c.id} className={`col ${arrange ? "arr" : ""}`} draggable={arrange}
+                onDragStart={() => arrange && setDragCol(c.id)} onDragOver={(e) => e.preventDefault()}
+                onDrop={() => {
+                  if (dragCol) { reorder(dragCol, c.id); setDragCol(null); return; }
+                  const t = tasks.find((x) => x.id === drag); if (t) moveTask(email, t, c); setDrag(null);
+                }}>
                 <header>
-                  <h3>{c.name} <span>{list.length}</span></h3>
-                  <span><button aria-label={`Rename ${c.name}`} onClick={() => renameTab(c)}>✎</button><button aria-label={`Delete ${c.name}`} onClick={() => deleteTab(c)}>×</button></span>
+                  <h3>{arrange && <span className="handle" aria-hidden="true">⠿</span>}{c.name} <span>{list.length}</span></h3>
+                  <span>{arrange && <><button aria-label={`Move ${c.name} left`} disabled={ci === 0} onClick={() => reorder(c.id, cols[ci - 1].id)}>◀</button><button aria-label={`Move ${c.name} right`} disabled={ci === cols.length - 1} onClick={() => reorder(c.id, cols[ci + 1].id)}>▶</button></>}<button aria-label={`Rename ${c.name}`} onClick={() => renameTab(c)}>✎</button><button aria-label={`Delete ${c.name}`} onClick={() => deleteTab(c)}>×</button></span>
                 </header>
+                <div className="cards">
                 {list.map((t) => (
-                  <article key={t.id} className="task" draggable onDragStart={() => setDrag(t.id)} onClick={() => setOpen(t.id)} tabIndex={0}
+                  <article key={t.id} className="task" draggable={!arrange} onDragStart={() => setDrag(t.id)} onClick={() => setOpen(t.id)} tabIndex={0}
                     onKeyDown={(e) => e.key === "Enter" && setOpen(t.id)}>
                     <p>{t.title}</p>
                     <div className="meta">
@@ -178,7 +199,8 @@ function Board({ email }) {
                     </div>
                   </article>
                 ))}
-                <AddTask onAdd={(title) => addTask(c, title)} />
+                </div>
+                {!arrange && <AddTask onAdd={(title) => addTask(c, title)} />}
               </section>
             );
           })}
@@ -203,13 +225,13 @@ export default function Crm() {
   if (!user) return <Login />;
   if (!allowed) return <div className="center"><div className="login"><h1>No access</h1><p>{user.email} is not on the team list.</p><button className="btn gold" onClick={() => signOut(auth)}>Sign out</button></div></div>;
   return (
-    <>
+    <div className="app">
       <header className="top">
         <img src="/images/logo.png" alt="Arbee Jets" onError={(e) => (e.target.style.display = "none")} />
         <span className="ttlh">Team CRM</span>
         <span className="usr">{nameOf(email)}<button onClick={() => signOut(auth)}>Sign out</button></span>
       </header>
       <Board email={email} />
-    </>
+    </div>
   );
 }
