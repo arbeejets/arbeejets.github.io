@@ -86,8 +86,17 @@ function AssignPicker({ value, onChange }) {
 function TaskModal({ t, cols, email, onClose }) {
   const [title, setTitle] = useState(t.title);
   const [note, setNote] = useState("");
+  const [editId, setEditId] = useState(null);
+  const [draft, setDraft] = useState("");
   const patch = (f, text) => patchTask(email, t, f, text);
   const notes = t.notes || [];
+  const saveEdit = () => {
+    const text = draft.trim();
+    const orig = notes.find((x) => x.id === editId);
+    if (!text) return;
+    if (orig && text !== orig.text) patch({ notes: notes.map((n) => (n.id === editId ? { ...n, text, edited: Date.now() } : n)) }, `edited a note on “${t.title}”`);
+    setEditId(null);
+  };
   const toggle = (who) => {
     const cur = assigned(t);
     const next = cur.includes(who) ? cur.filter((x) => x !== who) : [...cur, who];
@@ -119,8 +128,23 @@ function TaskModal({ t, cols, email, onClose }) {
         {notes.length === 0 && <p className="mute">No notes yet.</p>}
         {notes.map((n) => (
           <div className="note" key={n.id}>
-            <p>{n.text}</p>
-            <small>{nameOf(n.by)} · {ago(n.at)} <button className="lnk" onClick={() => patch({ notes: notes.filter((x) => x.id !== n.id) }, `removed a note from “${t.title}”`)}>Remove</button></small>
+            {editId === n.id ? (
+              <>
+                <textarea autoFocus value={draft} aria-label="Edit note" onChange={(e) => setDraft(e.target.value)} />
+                <div className="nacts">
+                  <button className="btn gold sm" disabled={!draft.trim()} onClick={saveEdit}>Save</button>
+                  <button className="btn sm" onClick={() => setEditId(null)}>Cancel</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p>{n.text}</p>
+                <small>{nameOf(n.by)} · {ago(n.at)}{n.edited ? " · edited" : ""}
+                  <button className="lnk ico" aria-label="Edit note" title="Edit note" onClick={() => { setEditId(n.id); setDraft(n.text); }}>✎</button>
+                  <button className="lnk" onClick={() => { if (editId === n.id) setEditId(null); patch({ notes: notes.filter((x) => x.id !== n.id) }, `removed a note from “${t.title}”`); }}>Remove</button>
+                </small>
+              </>
+            )}
           </div>
         ))}
         <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="Write a note…" aria-label="New note" />
