@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { initializeApp } from "firebase/app";
 import { GoogleAuthProvider, getAuth, onAuthStateChanged, signInWithPopup, signOut } from "firebase/auth";
 import { addDoc, collection, deleteDoc, doc, getFirestore, limit, onSnapshot, orderBy, query, setDoc, updateDoc, writeBatch } from "firebase/firestore";
@@ -54,6 +54,35 @@ function AddTask({ onAdd }) {
   );
 }
 
+function AssignPicker({ value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const down = (e) => { if (ref.current && !ref.current.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", down);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", down); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  return (
+    <div className="ms" ref={ref}>
+      <button type="button" className="ms-btn" aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(!open)}>
+        {value.length ? value.map(nameOf).join(", ") : "Unassigned"}
+      </button>
+      {open && (
+        <div className="ms-list" role="listbox" aria-multiselectable="true">
+          {USERS.map((u) => (
+            <label key={u.email} className="ms-opt">
+              <input type="checkbox" checked={value.includes(u.email)} onChange={() => onChange(u.email)} />{u.name}
+            </label>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function TaskModal({ t, cols, email, onClose }) {
   const [title, setTitle] = useState(t.title);
   const [note, setNote] = useState("");
@@ -78,11 +107,7 @@ function TaskModal({ t, cols, email, onClose }) {
             </select></label>
           <div>
             <span className="lbl">Assigned to</span>
-            <div className="chipset" role="group" aria-label="Assigned to">
-              {USERS.map((u) => (
-                <button key={u.email} type="button" className={assigned(t).includes(u.email) ? "on" : ""} aria-pressed={assigned(t).includes(u.email)} onClick={() => toggle(u.email)}>{u.name}</button>
-              ))}
-            </div>
+            <AssignPicker value={assigned(t)} onChange={toggle} />
           </div>
           <label>Due date
             <span className="dd">
@@ -205,7 +230,7 @@ function Board({ email }) {
                     <div className="meta">
                       {t.due && <span className={`due ${!finished && t.due < td ? "late" : t.due === td && !finished ? "soon" : ""}`}>{!finished && t.due < td ? "Overdue · " : ""}{shortDate(t.due)}</span>}
                       {(t.notes || []).length > 0 && <span>📝 {t.notes.length}</span>}
-                      {assigned(t).length > 0 && <span className="pills">{assigned(t).map((a) => <span className="pill" key={a}>{nameOf(a)}</span>)}</span>}
+                      {assigned(t).length > 0 && <span className="whos">{assigned(t).map((a) => <span className="who" key={a} title={nameOf(a)}>{nameOf(a)[0]}</span>)}</span>}
                     </div>
                   </article>
                 ))}
