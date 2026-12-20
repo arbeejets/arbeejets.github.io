@@ -167,6 +167,12 @@ function Board({ email }) {
   const [drag, setDrag] = useState(null);
   const [newTab, setNewTab] = useState("");
   const [arrange, setArrange] = useState(false);
+  const [feedOpen, setFeedOpen] = useState(() => { try { return localStorage.getItem("arbee-crm-feed") !== "0"; } catch { return true; } });
+  const toggleFeed = () => {
+    const next = !feedOpen;
+    setFeedOpen(next);
+    try { localStorage.setItem("arbee-crm-feed", next ? "1" : "0"); } catch { /* ignore */ }
+  };
   const [dragCol, setDragCol] = useState(null);
   const [err, setErr] = useState("");
 
@@ -221,6 +227,7 @@ function Board({ email }) {
           ))}
         </div>
         <div className="tools">
+        <button type="button" className="btn ghost" onClick={toggleFeed}>{feedOpen ? "Hide activity" : "Show activity"}</button>
         <button type="button" className={`btn ${arrange ? "gold" : "ghost"}`} onClick={() => setArrange(!arrange)}>{arrange ? "Done arranging" : "Arrange tabs"}</button>
         <form className="newtab" onSubmit={addTab}>
           <input value={newTab} onChange={(e) => setNewTab(e.target.value)} placeholder="New tab name" aria-label="New tab name" />
@@ -230,7 +237,7 @@ function Board({ email }) {
       </div>
       {err && <p className="err banner">{err}</p>}
       {arrange && <p className="hint">Arranging tabs: drag a tab by its handle or use the arrows. Tasks are locked until you press “Done arranging”.</p>}
-      <div className="layout">
+      <div className={`layout ${feedOpen ? "" : "nofeed"}`}>
         <div className="board">
           {cols.map((c, ci) => {
             const list = tasks.filter((t) => t.colId === c.id && shown(t)).sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -264,11 +271,11 @@ function Board({ email }) {
             );
           })}
         </div>
-        <aside className="feed">
-          <h3>Recent activity</h3>
+        {feedOpen && <aside className="feed">
+          <div className="fh"><h3>Recent activity</h3><button type="button" aria-label="Minimise recent activity" title="Minimise" onClick={toggleFeed}>−</button></div>
           {acts.length === 0 && <p className="mute">Nothing yet.</p>}
           {acts.map((a) => <p key={a.id}>{a.text}<small>{ago(a.at)}</small></p>)}
-        </aside>
+        </aside>}
       </div>
       {openTask && <TaskModal key={openTask.id} t={openTask} cols={cols} email={email} onClose={() => setOpen(null)} />}
     </>
