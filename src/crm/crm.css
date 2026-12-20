@@ -88,3 +88,10 @@ label select,label input{margin-top:4px;font-weight:400}
 .note textarea{margin:0 0 8px;background:#fff}
 .nacts{display:flex;gap:8px}
 .btn.sm{padding:6px 16px;font-size:.85rem}
+
+/* minimise activity panel */
+.layout.nofeed{grid-template-columns:minmax(0,1fr)}
+.fh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.fh h3{margin:0}
+.fh button{width:30px;height:30px;font-size:1.5rem;line-height:1;color:var(--steel);border-radius:50%}
+.fh button:hover{background:var(--mist);color:var(--ink)}
