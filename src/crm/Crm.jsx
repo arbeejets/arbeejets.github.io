@@ -237,7 +237,7 @@ function Board({ email }) {
       </div>
       {err && <p className="err banner">{err}</p>}
       {arrange && <p className="hint">Arranging tabs: drag a tab by its handle or use the arrows. Tasks are locked until you press “Done arranging”.</p>}
-      <div className={`layout ${feedOpen ? "" : "nofeed"}`}>
+      <div className={`layout ${feedOpen ? "" : "nofeed"}`} style={feedOpen ? undefined : { gridTemplateColumns: "minmax(0, 1fr)" }}>
         <div className="board">
           {cols.map((c, ci) => {
             const list = tasks.filter((t) => t.colId === c.id && shown(t)).sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -272,7 +272,7 @@ function Board({ email }) {
           })}
         </div>
         {feedOpen && <aside className="feed">
-          <div className="fh"><h3>Recent activity</h3><button type="button" aria-label="Minimise recent activity" title="Minimise" onClick={toggleFeed}>−</button></div>
+          <div className="fh" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}><h3 style={{ margin: 0 }}>Recent activity</h3><button type="button" aria-label="Minimise recent activity" title="Minimise" onClick={toggleFeed} style={{ width: 30, height: 30, fontSize: "1.5rem", lineHeight: 1, color: "#5d7186", borderRadius: "50%" }}>−</button></div>
           {acts.length === 0 && <p className="mute">Nothing yet.</p>}
           {acts.map((a) => <p key={a.id}>{a.text}<small>{ago(a.at)}</small></p>)}
         </aside>}
