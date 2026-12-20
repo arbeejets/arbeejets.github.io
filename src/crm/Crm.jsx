@@ -10,6 +10,7 @@ const db = getFirestore(app);
 
 const DEFAULT_TABS = [["todo", "To Do"], ["daily", "Daily Tasks"], ["progress", "In Progress"], ["complete", "Complete"]];
 const nameOf = (e) => USERS.find((u) => u.email === e)?.name || (e || "").split("@")[0];
+const assigned = (t) => t.assignees || (t.assignee ? [t.assignee] : []);
 const ago = (t) => {
   const s = (Date.now() - t) / 1000;
   if (s < 60) return "just now";
@@ -58,6 +59,12 @@ function TaskModal({ t, cols, email, onClose }) {
   const [note, setNote] = useState("");
   const patch = (f, text) => patchTask(email, t, f, text);
   const notes = t.notes || [];
+  const toggle = (who) => {
+    const cur = assigned(t);
+    const next = cur.includes(who) ? cur.filter((x) => x !== who) : [...cur, who];
+    patch({ assignees: next, assignee: "" },
+      next.length ? `assigned “${t.title}” to ${new Intl.ListFormat("en").format(next.map(nameOf))}` : `unassigned everyone from “${t.title}”`);
+  };
   return (
     <div className="bg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="modal" role="dialog" aria-modal="true" aria-label="Task details">
@@ -69,11 +76,14 @@ function TaskModal({ t, cols, email, onClose }) {
             <select value={t.colId} onChange={(e) => moveTask(email, t, cols.find((c) => c.id === e.target.value))}>
               {cols.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select></label>
-          <label>Assigned to
-            <select value={t.assignee || ""} onChange={(e) => patch({ assignee: e.target.value }, `assigned “${t.title}” to ${e.target.value ? nameOf(e.target.value) : "nobody"}`)}>
-              <option value="">Unassigned</option>
-              {USERS.map((u) => <option key={u.email} value={u.email}>{u.name}</option>)}
-            </select></label>
+          <div>
+            <span className="lbl">Assigned to</span>
+            <div className="chipset" role="group" aria-label="Assigned to">
+              {USERS.map((u) => (
+                <button key={u.email} type="button" className={assigned(t).includes(u.email) ? "on" : ""} aria-pressed={assigned(t).includes(u.email)} onClick={() => toggle(u.email)}>{u.name}</button>
+              ))}
+            </div>
+          </div>
           <label>Due date
             <span className="dd">
               <input type="date" value={t.due || ""} onChange={(e) => patch({ due: e.target.value }, e.target.value ? `set the due date of “${t.title}” to ${shortDate(e.target.value)}` : `cleared the due date of “${t.title}”`)} />
@@ -124,7 +134,7 @@ function Board({ email }) {
 
   const addTask = (col, title) => {
     const now = Date.now();
-    addDoc(collection(db, "tasks"), { title, colId: col.id, notes: [], due: "", assignee: who !== "all" && who !== "none" ? who : "", by: email, at: now, upd: now, updBy: email, order: now });
+    addDoc(collection(db, "tasks"), { title, colId: col.id, notes: [], due: "", assignees: who !== "all" && who !== "none" ? [who] : [], assignee: "", by: email, at: now, upd: now, updBy: email, order: now });
     log(email, `added “${title}” to ${col.name}`);
   };
   const addTab = (e) => {
@@ -149,7 +159,7 @@ function Board({ email }) {
     b.commit();
   };
 
-  const shown = (t) => who === "all" || (who === "none" ? !t.assignee : t.assignee === who);
+  const shown = (t) => { const a = assigned(t); return who === "all" || (who === "none" ? !a.length : a.includes(who)); };
   const openTask = tasks.find((t) => t.id === open);
   const td = todayStr();
 
@@ -195,7 +205,7 @@ function Board({ email }) {
                     <div className="meta">
                       {t.due && <span className={`due ${!finished && t.due < td ? "late" : t.due === td && !finished ? "soon" : ""}`}>{!finished && t.due < td ? "Overdue · " : ""}{shortDate(t.due)}</span>}
                       {(t.notes || []).length > 0 && <span>📝 {t.notes.length}</span>}
-                      {t.assignee && <span className="who" title={nameOf(t.assignee)}>{nameOf(t.assignee)[0]}</span>}
+                      {assigned(t).length > 0 && <span className="pills">{assigned(t).map((a) => <span className="pill" key={a}>{nameOf(a)}</span>)}</span>}
                     </div>
                   </article>
                 ))}
