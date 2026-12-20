@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { getCountries, getCountryCallingCode } from "libphonenumber-js/min";
 
 const WHATSAPP = "27827955194";
@@ -277,7 +278,7 @@ export default function BookingBar() {
             onChange={(d, r) => { setDepart(d); setRet(r); }} onClose={closeDp} />}
         </form>
       </div>
-      {open && <EnquiryModal trip={{ from, to, type, depart, ret, pax }} onClose={() => setOpen(false)} />}
+      {open && createPortal(<EnquiryModal trip={{ from, to, type, depart, ret, pax }} onClose={() => setOpen(false)} />, document.body)}
     </div>
   );
 }
