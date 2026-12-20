@@ -69,12 +69,15 @@ label select,label input{margin-top:4px;font-weight:400}
 .acts{display:flex;justify-content:space-between;gap:10px;margin-bottom:14px}
 @media(max-width:900px){.app{height:auto}.layout{display:block;padding-bottom:30px}.board{height:calc(100dvh - 250px);min-height:440px}.feed{margin-top:16px}.g3{grid-template-columns:1fr}.col{flex-basis:84vw;width:84vw}.top img{height:42px}.newtab input{width:140px}}
 
-/* multiple assignees */
+/* assignees: dropdown + letter tags */
 .lbl{display:block;font-size:.78rem;font-weight:700;color:var(--steel)}
-.chipset{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.chipset button{padding:7px 13px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:.86rem;font-weight:600}
-.chipset button:hover{border-color:var(--ink)}
-.chipset .on{background:var(--ink);color:#fff;border-color:var(--ink)}
 .meta{flex-wrap:wrap}
-.pills{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
-.pill{background:var(--ink);color:#fff;border-radius:99px;padding:1px 10px;font-size:.74rem;font-weight:600}
+.whos{margin-left:auto;display:flex;gap:4px}
+.whos .who{margin-left:0}
+.ms{position:relative;margin-top:4px}
+.ms-btn{display:block;width:100%;text-align:left;font-weight:400;background:#fff;border:1px solid var(--line);border-radius:6px;padding:9px 30px 9px 10px;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ms-btn::after{content:"";position:absolute;right:12px;top:50%;width:6px;height:6px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:translateY(-70%) rotate(45deg)}
+.ms-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 22px rgba(10,23,38,.18);padding:6px}
+.ms-opt{display:flex;align-items:center;gap:9px;margin:0;padding:8px;border-radius:4px;font-size:.92rem;font-weight:500;color:var(--ink);cursor:pointer}
+.ms-opt:hover{background:var(--mist)}
+.ms-opt input{width:auto;margin:0;accent-color:var(--ink)}
