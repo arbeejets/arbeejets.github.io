@@ -228,4 +228,25 @@ footer a:hover{color:var(--brass)}
   .mon+.mon{display:none}
   .dp-nav{top:14px;right:16px}
 }
-.about-img.about-video{display:block;width:100%;aspect-ratio:4/5;object-fit:cover !important}
+
+/* header: Request a Quote button */
+.hright{display:flex;align-items:center;gap:10px}
+.quote-btn{background:#fff;color:var(--ink);border-radius:999px;padding:11px 22px;font-weight:600;font-size:.93rem;white-space:nowrap;transition:background .2s}
+.quote-btn:hover{background:var(--brass)}
+/* Request a Quote pop-up */
+.quote-ov{position:fixed;inset:0;z-index:90;background:var(--ink);color:#fff;overflow:auto;display:flex;flex-direction:column;animation:qfade .3s ease both}
+@keyframes qfade{from{opacity:0}to{opacity:1}}
+.q-bg{position:absolute;inset:0}
+.q-shade{background:rgba(5,12,20,.74)}
+.q-x{position:absolute;top:22px;right:clamp(16px,4vw,48px);z-index:5;width:46px;height:46px;border-radius:50%;background:#fff;color:var(--ink);font-size:1.9rem;line-height:1;display:grid;place-items:center}
+.q-x:hover{background:var(--brass)}
+.q-copy{position:relative;z-index:2;text-align:center;max-width:840px;margin:auto;padding:90px 24px 270px}
+.q-copy h2{font-family:var(--serif);font-weight:600;font-size:clamp(3rem,7vw,5.2rem);line-height:1.05;margin-bottom:22px}
+.q-copy p{font-size:1.15rem;color:#e3eaf0}
+.q-copy em{color:#fff}
+@media(max-width:900px){
+  .quote-btn{padding:8px 14px;font-size:.82rem}
+  .quote-ov .booking{background:transparent;padding:0 0 28px;margin-top:auto}
+  .q-copy{padding:96px 20px 28px}
+  .q-copy h2{font-size:2.8rem}
+}
