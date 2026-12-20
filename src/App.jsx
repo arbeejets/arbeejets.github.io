@@ -34,7 +34,7 @@ function Photo({ src, className = "", children }) {
   );
 }
 
-function Header() {
+function Header({ onQuote }) {
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
   const [logoOk, setLogoOk] = useState(true);
@@ -51,11 +51,36 @@ function Header() {
           ? <img src={IMG.logo} alt="Arbee Jets" onError={() => setLogoOk(false)} />
           : <span className="wordmark">Arbee Jets</span>}
       </button>
-      <button className="burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><span /><span /><span /></button>
-      <nav className={open ? "open" : ""}>
-        {NAV.map(([id, label]) => <button key={id} onClick={() => nav(id)}>{label}</button>)}
-      </nav>
+      <div className="hright">
+        <nav className={open ? "open" : ""}>
+          {NAV.map(([id, label]) => <button key={id} onClick={() => nav(id)}>{label}</button>)}
+        </nav>
+        <button className="quote-btn" onClick={() => { setOpen(false); onQuote(); }}>Request a Quote</button>
+        <button className="burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><span /><span /><span /></button>
+      </div>
     </header>
+  );
+}
+
+function QuoteOverlay({ onClose }) {
+  useEffect(() => {
+    const esc = (e) => { if (e.key === "Escape" && !document.querySelector(".dp, .modal-bg")) onClose(); };
+    document.addEventListener("keydown", esc);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = prev; };
+  }, [onClose]);
+  return (
+    <div className="quote-ov" role="dialog" aria-modal="true" aria-labelledby="quote-title">
+      <Photo src={IMG.hero1} className="q-bg s0"><div className="shade q-shade" /></Photo>
+      <button className="q-x" aria-label="Close" onClick={onClose}>×</button>
+      <div className="q-copy">
+        <h2 id="quote-title">Request a Quote</h2>
+        <p>Please fill out the form below to get connected with the Arbee Jets Sales Team.<br />
+          Private jet charter costs are subject to various factors and start at <em>R50,000 per hour</em>.</p>
+      </div>
+      <BookingBar />
+    </div>
   );
 }
 
@@ -144,7 +169,7 @@ function Services({ onChoose }) {
 /* Add your real partners here. Logos go in /public/images/partners/ (PNG with a transparent background).
    The strip stays hidden while this list is empty. If a logo file is missing, the company name is shown as text. */
 const PARTNERS = [
-   { name: "Building a global network of operators and dealers", url: "https://arbeejets.github.io" },
+  // { name: "Company name", logo: "/images/partners/company-name.png", url: "https://www.company.com" },
 ];
 
 function PartnerLogo({ p }) {
@@ -162,7 +187,7 @@ function Partners() {
   return (
     <section className="partners" aria-label="Our partners">
       <div className="wrap">
-        <p className="p-label">Our Partners</p>
+        <p className="p-label">Our partners</p>
         <ul>
           {PARTNERS.map((p) => <li key={p.name}><PartnerLogo p={p} /></li>)}
         </ul>
@@ -175,7 +200,7 @@ function About() {
   return (
     <section id="about" className="section about">
       <div className="wrap about-grid">
-        <video className="about-img about-video" src="/videos/about.mp4" poster="/images/about-cockpit.jpg" autoPlay muted loop playsInline preload="metadata" aria-label="Private jet video" />
+        <Photo src={IMG.about} className="about-img" />
         <div>
           <h2>About us</h2>
           <p className="lead">Independent by design. Connected everywhere.</p>
@@ -273,7 +298,7 @@ function Footer() {
       <div className="wrap foot-grid">
         <div>
           <h4>Who we are</h4>
-          <p>Arbee Jets is a private jet charter brokerage and independent aircraft acquisition company connecting global buyers with exceptional aircraft, and sellers with the right buyers.</p>
+          <p>Arbee Jets is an independent aircraft acquisition company connecting global buyers with exceptional aircraft, and sellers with the right buyers.</p>
         </div>
         <div>
           <h4>Contact</h4>
@@ -292,6 +317,7 @@ function Footer() {
 
 export default function App() {
   const [mode, setMode] = useState("buyer");
+  const [quote, setQuote] = useState(false);
   const choose = (m) => { setMode(m); setTimeout(() => go("contact"), 50); };
-  return (<><Header /><Hero onChoose={choose} /><Services onChoose={choose} /><Partners /><About /><Contact key={mode} mode={mode} /><Footer /></>);
+  return (<><Header onQuote={() => setQuote(true)} /><Hero onChoose={choose} /><Services onChoose={choose} /><Partners /><About /><Contact key={mode} mode={mode} /><Footer />{quote && <QuoteOverlay onClose={() => setQuote(false)} />}</>);
 }
