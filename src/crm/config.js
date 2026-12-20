@@ -13,4 +13,5 @@ export const FIREBASE = {
 export const USERS = [
   { email: "rickychristianguy@gmail.com", name: "Rickael" },
   { email: "joshuabreytenbach508@gmail.com", name: "Joshua" },
+      { email: "zlcoetsee@gmail.com", name: "Zelda-lene" },
 ];
