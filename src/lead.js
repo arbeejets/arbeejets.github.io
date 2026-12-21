@@ -1,5 +1,6 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
 import { addDoc, collection, getFirestore } from "firebase/firestore";
+import emailjs from "@emailjs/browser";
 import { FIREBASE } from "./crm/config.js";
 
 /* Sends a website enquiry into the team CRM as a task in the "New Clients" tab.
@@ -39,4 +40,24 @@ export async function sendLead(d) {
     addDoc(collection(db, "tasks"), task),
     new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 12000)),
   ]);
+    console.log("Firestore enquiry saved. Attempting EmailJS notification...");
+
+  try {
+    const response = await emailjs.send(
+      "service_ptj3ik1",
+      "template_x9eiz9p",
+      {
+        inquiry_title: task.title,
+        inquiry_details: task.notes[0].text,
+        client_name: d.name,
+      },
+      {
+        publicKey: "Md5l20vOUGsMF0dmj",
+      }
+    );
+
+    console.log("EmailJS notification successful:", response.status);
+  } catch (emailError) {
+    console.error("EmailJS notification failed:", emailError);
+  }
 }
