@@ -58,7 +58,7 @@ function AirportField({ label, ph, value, onChange, list, onLoad }) {
     <div className="field ac">
       <label htmlFor={id}>{label}</label>
       <input id={id} role="combobox" aria-expanded={results.length > 0} aria-autocomplete="list" autoComplete="off"
-        placeholder={ph} value={value}
+        placeholder={ph} maxLength={100} value={value}
         onChange={(e) => { onChange(e.target.value); setHi(0); setOpen(true); }}
         onFocus={() => { onLoad(); setOpen(true); }}
         onBlur={() => setTimeout(() => setOpen(false), 120)}
@@ -81,6 +81,9 @@ function AirportField({ label, ph, value, onChange, list, onLoad }) {
 function EnquiryModal({ trip, onClose }) {
   const [f, setF] = useState({ first: "", last: "", email: "", cc: "ZA", phone: "" });
   const [err, setErr] = useState("");
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [hp, setHp] = useState("");
   const [done, setDone] = useState(false);
   const countries = useMemo(() =>
     getCountries().map((c) => ({ c, name: countryName(c), code: getCountryCallingCode(c) }))
@@ -102,13 +105,30 @@ function EnquiryModal({ trip, onClose }) {
       `Depart: ${fmt(trip.depart)}\n${trip.type === "round" ? `Return: ${fmt(trip.ret)}\n` : ""}Passengers: ${trip.pax}`;
     return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
   };
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     if (!f.first.trim() || !f.last.trim()) return setErr("Please enter your full names and surname.");
     if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) return setErr("Please enter a valid email address.");
     if (f.phone.replace(/\D/g, "").length < 6) return setErr("Please enter a valid phone number.");
-    setErr(""); setDone(true);
-    window.open(link(), "_blank", "noopener");
+    setErr("");
+    if (hp) { setDone(true); return; } /* hidden field filled in: a bot, so pretend it worked */
+    setSending(true);
+    try {
+      const { sendLead } = await import("./lead.js");
+      await sendLead({
+        name: `${f.first.trim()} ${f.last.trim()}`,
+        email: f.email.trim(),
+        phone: `+${code} ${f.phone.replace(/^0+/, "").trim()}`,
+        from: trip.from.trim(), to: trip.to.trim(),
+        type: trip.type === "round" ? "Round trip" : "One way",
+        depart: fmt(trip.depart), ret: trip.type === "round" ? fmt(trip.ret) : "", pax: trip.pax,
+      });
+      setDone(true);
+    } catch {
+      setFailed(true);
+      setErr("We couldn’t send your request just now. Please try again, or contact us on WhatsApp.");
+    }
+    setSending(false);
   };
 
   return (
@@ -122,26 +142,28 @@ function EnquiryModal({ trip, onClose }) {
               <strong>{trip.from}</strong> to <strong>{trip.to}</strong><br />
               {fmt(trip.depart)}{trip.type === "round" ? ` to ${fmt(trip.ret)}` : " (one way)"} · {trip.pax} passenger{trip.pax > 1 ? "s" : ""}
             </div>
-            <label className="mf"><span>Full names</span><input autoFocus autoComplete="given-name" value={f.first} onChange={set("first")} /></label>
-            <label className="mf"><span>Surname</span><input autoComplete="family-name" value={f.last} onChange={set("last")} /></label>
-            <label className="mf"><span>Email address</span><input type="email" autoComplete="email" value={f.email} onChange={set("email")} /></label>
+            <label className="mf"><span>Full names</span><input autoFocus autoComplete="given-name" maxLength={60} value={f.first} onChange={set("first")} /></label>
+            <label className="mf"><span>Surname</span><input autoComplete="family-name" maxLength={60} value={f.last} onChange={set("last")} /></label>
+            <label className="mf"><span>Email address</span><input type="email" autoComplete="email" maxLength={120} value={f.email} onChange={set("email")} /></label>
             <div className="mf">
               <span>Phone number</span>
               <div className="phone">
                 <select aria-label="Country code" value={f.cc} onChange={set("cc")}>
                   {countries.map((x) => <option key={x.c} value={x.c}>{x.name} (+{x.code})</option>)}
                 </select>
-                <input type="tel" autoComplete="tel-national" inputMode="tel" aria-label="Phone number" value={f.phone} onChange={set("phone")} />
+                <input type="tel" autoComplete="tel-national" inputMode="tel" aria-label="Phone number" maxLength={25} value={f.phone} onChange={set("phone")} />
               </div>
             </div>
             {err && <p className="err" role="alert">{err}</p>}
-            <button className="btn gold" type="submit">Send my request</button>
+            <input className="hp" tabIndex={-1} autoComplete="off" aria-hidden="true" name="company" value={hp} onChange={(e) => setHp(e.target.value)} />
+            <button className="btn gold" type="submit" disabled={sending}>{sending ? "Sending…" : "Send my request"}</button>
+            {failed && <a className="btn" style={{ marginTop: 10, display: "block" }} href={link()} target="_blank" rel="noopener noreferrer">Message us on WhatsApp instead</a>}
           </form>
         ) : (
           <div>
             <h3>Thank you, {f.first.trim().split(" ")[0]}.</h3>
-            <p className="done-p">Your trip details are ready in WhatsApp. Press send there and we will come back to you shortly.</p>
-            <a className="btn gold" href={link()} target="_blank" rel="noopener noreferrer">Open WhatsApp again</a>
+            <p className="done-p">Your request has been sent to the Arbee Jets sales team. We will be in touch with you shortly.</p>
+            <button className="btn gold" onClick={onClose}>Close</button>
           </div>
         )}
       </div>
