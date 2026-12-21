@@ -1,0 +1,16 @@
+/* Header "Request a Quote" button */
+.hnav-right{display:flex;align-items:center;gap:10px}
+.rq-btn{display:inline-block;background:#fff;color:#0a1726;border-radius:999px;padding:11px 22px;font:600 .93rem/1.2 "Manrope",system-ui,sans-serif;white-space:nowrap;text-decoration:none;transition:background .2s}
+.rq-btn:hover{background:#c9a35b}
+
+/* Request a Quote page */
+.hero .slides .qp-copy{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;padding:150px 24px 300px}
+.qp-copy h1{font-size:clamp(3rem,7vw,5.2rem);line-height:1.05;margin-bottom:22px}
+.qp-copy p{font-size:1.15rem;max-width:760px;color:#e8eef3}
+.qp-copy em{color:#fff;font-style:italic}
+.slide .qp-shade{background:rgba(5,12,20,.66)}
+@media(max-width:900px){
+  .rq-btn{padding:8px 14px;font-size:.82rem}
+  .hero .slides .qp-copy{padding:120px 20px 40px}
+  .qp-copy h1{font-size:2.8rem}
+}

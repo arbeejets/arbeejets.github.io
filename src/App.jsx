@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import BookingBar from "./BookingBar.jsx";
+import "./quote.css";
 
 const WHATSAPP = "27827955194";
 
@@ -34,7 +35,7 @@ function Photo({ src, className = "", children }) {
   );
 }
 
-function Header({ onQuote }) {
+function Header() {
   const [open, setOpen] = useState(false);
   const [solid, setSolid] = useState(false);
   const [logoOk, setLogoOk] = useState(true);
@@ -51,36 +52,14 @@ function Header({ onQuote }) {
           ? <img src={IMG.logo} alt="Arbee Jets" onError={() => setLogoOk(false)} />
           : <span className="wordmark">Arbee Jets</span>}
       </button>
-      <div className="hright">
+      <div className="hnav-right">
         <nav className={open ? "open" : ""}>
           {NAV.map(([id, label]) => <button key={id} onClick={() => nav(id)}>{label}</button>)}
         </nav>
-        <button className="quote-btn" onClick={() => { setOpen(false); onQuote(); }}>Request a Quote</button>
+        <a className="rq-btn" href="/request-a-quote/">Request a Quote</a>
         <button className="burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}><span /><span /><span /></button>
       </div>
     </header>
-  );
-}
-
-function QuoteOverlay({ onClose }) {
-  useEffect(() => {
-    const esc = (e) => { if (e.key === "Escape" && !document.querySelector(".dp, .modal-bg")) onClose(); };
-    document.addEventListener("keydown", esc);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.removeEventListener("keydown", esc); document.body.style.overflow = prev; };
-  }, [onClose]);
-  return (
-    <div className="quote-ov" role="dialog" aria-modal="true" aria-labelledby="quote-title">
-      <Photo src={IMG.hero1} className="q-bg s0"><div className="shade q-shade" /></Photo>
-      <button className="q-x" aria-label="Close" onClick={onClose}>×</button>
-      <div className="q-copy">
-        <h2 id="quote-title">Request a Quote</h2>
-        <p>Please fill out the form below to get connected with the Arbee Jets Sales Team.<br />
-          Private jet charter costs are subject to various factors and start at <em>R50,000 per hour</em>.</p>
-      </div>
-      <BookingBar />
-    </div>
   );
 }
 
@@ -317,7 +296,7 @@ function Footer() {
 
 export default function App() {
   const [mode, setMode] = useState("buyer");
-  const [quote, setQuote] = useState(false);
+  useEffect(() => { const id = window.location.hash.slice(1); if (id) setTimeout(() => go(id), 150); }, []);
   const choose = (m) => { setMode(m); setTimeout(() => go("contact"), 50); };
-  return (<><Header onQuote={() => setQuote(true)} /><Hero onChoose={choose} /><Services onChoose={choose} /><Partners /><About /><Contact key={mode} mode={mode} /><Footer />{quote && <QuoteOverlay onClose={() => setQuote(false)} />}</>);
+  return (<><Header /><Hero onChoose={choose} /><Services onChoose={choose} /><Partners /><About /><Contact key={mode} mode={mode} /><Footer /></>);
 }
