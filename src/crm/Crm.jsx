@@ -9,7 +9,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 const DEFAULT_TABS = [["todo", "To Do"], ["daily", "Daily Tasks"], ["progress", "In Progress"], ["complete", "Complete"]];
-const nameOf = (e) => USERS.find((u) => u.email === e)?.name || (e || "").split("@")[0];
+const nameOf = (e) => e === "website" ? "Website enquiry" : USERS.find((u) => u.email === e)?.name || (e || "").split("@")[0];
 const assigned = (t) => t.assignees || (t.assignee ? [t.assignee] : []);
 const ago = (t) => {
   const s = (Date.now() - t) / 1000;
@@ -181,6 +181,8 @@ function Board({ email }) {
     const u1 = onSnapshot(query(collection(db, "columns"), orderBy("order")), (s) => {
       setCols(s.docs.map((d) => ({ id: d.id, ...d.data() })));
       if (s.empty && !s.metadata.fromCache) DEFAULT_TABS.forEach(([id, name], i) => setDoc(doc(db, "columns", id), { name, order: i }));
+      /* website enquiries land in this tab, so it must always exist */
+      if (!s.metadata.fromCache && !s.docs.some((d) => d.id === "newclients")) setDoc(doc(db, "columns", "newclients"), { name: "New Clients", order: -1 });
     }, bad);
     const u2 = onSnapshot(collection(db, "tasks"), (s) => setTasks(s.docs.map((d) => ({ id: d.id, ...d.data() }))), bad);
     const u3 = onSnapshot(query(collection(db, "activity"), orderBy("at", "desc"), limit(15)), (s) => setActs(s.docs.map((d) => ({ id: d.id, ...d.data() }))), bad);
@@ -251,7 +253,7 @@ function Board({ email }) {
                 }}>
                 <header>
                   <h3>{arrange && <span className="handle" aria-hidden="true">⠿</span>}{c.name} <span>{list.length}</span></h3>
-                  <span>{arrange && <><button aria-label={`Move ${c.name} left`} disabled={ci === 0} onClick={() => reorder(c.id, cols[ci - 1].id)}>◀</button><button aria-label={`Move ${c.name} right`} disabled={ci === cols.length - 1} onClick={() => reorder(c.id, cols[ci + 1].id)}>▶</button></>}<button aria-label={`Rename ${c.name}`} onClick={() => renameTab(c)}>✎</button><button aria-label={`Delete ${c.name}`} onClick={() => deleteTab(c)}>×</button></span>
+                  <span>{arrange && <><button aria-label={`Move ${c.name} left`} disabled={ci === 0} onClick={() => reorder(c.id, cols[ci - 1].id)}>◀</button><button aria-label={`Move ${c.name} right`} disabled={ci === cols.length - 1} onClick={() => reorder(c.id, cols[ci + 1].id)}>▶</button></>}<button aria-label={`Rename ${c.name}`} onClick={() => renameTab(c)}>✎</button>{c.id !== "newclients" && <button aria-label={`Delete ${c.name}`} onClick={() => deleteTab(c)}>×</button>}</span>
                 </header>
                 <div className="cards">
                 {list.map((t) => (
@@ -260,6 +262,7 @@ function Board({ email }) {
                     <p>{t.title}</p>
                     <div className="meta">
                       {t.due && <span className={`due ${!finished && t.due < td ? "late" : t.due === td && !finished ? "soon" : ""}`}>{!finished && t.due < td ? "Overdue · " : ""}{shortDate(t.due)}</span>}
+                      {t.source === "website" && <span className="due soon">Website</span>}
                       {(t.notes || []).length > 0 && <span>📝 {t.notes.length}</span>}
                       {assigned(t).length > 0 && <span className="whos">{assigned(t).map((a) => <span className="who" key={a} title={nameOf(a)}>{nameOf(a)[0]}</span>)}</span>}
                     </div>
