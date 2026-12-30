@@ -1,0 +1,29 @@
+// ADD these inside your existing:  match /databases/{database}/documents { ... }
+// Do not replace your current rules.
+
+function isReferralAdmin() {
+  return request.auth != null
+    && exists(/databases/$(database)/documents/referralAdmins/$(request.auth.uid));
+}
+
+match /referralCodes/{code} {
+  allow get: if true;                    // check one code you already know
+  allow list: if isReferralAdmin();      // only the team can see all codes
+  allow create: if isReferralAdmin()
+    && request.resource.data.used == false
+    && request.resource.data.discount == (request.resource.data.batch == 1 ? 15 : 0);
+  allow update: if (isReferralAdmin()
+      && request.resource.data.diff(resource.data).affectedKeys()
+           .hasOnly(['used', 'usedAt', 'taskId', 'clientPaidAt', 'cfsPaidAt']))
+    || (resource.data.used == false
+      && request.resource.data.used == true
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used', 'usedAt', 'taskId'])
+      && request.resource.data.usedAt == request.time
+      && request.resource.data.taskId is string
+      && !exists(/databases/$(database)/documents/tasks/$(request.resource.data.taskId))
+      && existsAfter(/databases/$(database)/documents/tasks/$(request.resource.data.taskId)));
+}
+
+match /referralMeta/{id} {
+  allow read, write: if isReferralAdmin();
+}

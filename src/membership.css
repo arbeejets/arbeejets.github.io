@@ -1,0 +1,53 @@
+/* Membership page (all classes start with mb-) */
+.mb-hero{position:relative;color:#fff;background:#0a1726;padding:220px 0 120px;overflow:hidden}
+.mb-hero .mb-bg{position:absolute;inset:0;background-size:cover;background-position:center;background-image:linear-gradient(160deg,#0a1726,#2d5a7e)}
+.mb-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,23,38,.92),rgba(10,23,38,.5))}
+.mb-inner{position:relative;max-width:1160px;margin:0 auto;padding:0 40px}
+.mb-eyebrow{letter-spacing:.22em;text-transform:uppercase;font-size:.8rem;color:#c9a35b;margin-bottom:16px}
+.mb-hero h1{font-size:clamp(3rem,6.5vw,5.4rem);line-height:1.04;max-width:14ch;margin-bottom:20px}
+.mb-lead{font-size:1.2rem;max-width:560px;color:#e3eaf0;margin-bottom:32px}
+.mb-ref{margin-top:22px;color:#c9a35b;font-size:.95rem}
+.mb-sec{padding:100px 0}
+.mb-benefits{background:#eef2f5}
+.mb-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.mb-card{background:#fff;padding:36px 32px;border-top:4px solid #c9a35b}
+.mb-card svg{color:#c9a35b;margin-bottom:14px}
+.mb-card h3{font-size:1.8rem;margin-bottom:10px}
+.mb-card p{color:#5d7186}
+.mb-note{margin-top:30px;padding:16px 20px;background:#fff;border-left:3px solid #c9a35b;color:#0a1726}
+.mb-plans{background:#fff}
+.mb-grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:980px;align-items:stretch}
+.mb-plan{position:relative;background:#fff;border:1px solid #d5dde4;border-top:4px solid #0a1726;padding:40px 36px;display:flex;flex-direction:column}
+.mb-plan.feat{background:#0a1726;color:#fff;border-color:#c9a35b;border-top-color:#c9a35b;box-shadow:0 18px 50px rgba(10,23,38,.25)}
+.mb-badge{position:absolute;top:-14px;left:36px;background:#c9a35b;color:#0a1726;font-weight:700;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;padding:4px 14px;border-radius:99px}
+.mb-plan h3{font-size:1.9rem;line-height:1.1}
+.mb-price{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:3.6rem;line-height:1;margin:14px 0 2px}
+.mb-per{color:#5d7186;margin-bottom:20px}
+.mb-plan.feat .mb-per{color:#9db0c2}
+.mb-plan ul{list-style:none;padding:0;margin:0 0 28px;flex:1}
+.mb-plan li{position:relative;padding:8px 0 8px 26px;border-top:1px solid rgba(125,145,165,.25)}
+.mb-plan li::before{content:"";position:absolute;left:3px;top:15px;width:11px;height:6px;border-left:2px solid #c9a35b;border-bottom:2px solid #c9a35b;transform:rotate(-45deg)}
+.mb-plan .btn{align-self:flex-start}
+.mb-plan.feat .btn.solid{background:#c9a35b;border-color:#c9a35b;color:#0a1726}
+.mb-math{margin-top:30px;max-width:780px;color:#5d7186}
+.mb-math strong{color:#0a1726}
+.mb-how{background:#0a1726;color:#fff}
+.mb-steps{list-style:none;padding:0;margin:30px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.mb-steps li{border-top:1px solid #34506b;padding-top:20px}
+.mb-steps b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:2.6rem;color:#c9a35b;line-height:1}
+.mb-steps span{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:1.6rem;margin:6px 0 4px}
+.mb-steps p{color:#b9c6d2}
+.mb-fine{margin-top:44px;font-size:.82rem;color:#8d98a2;max-width:860px}
+@media(max-width:900px){
+  .mb-hero{padding:150px 0 80px}.mb-inner{padding:0 24px}
+  .mb-sec{padding:70px 0}
+  .mb-grid3,.mb-grid2,.mb-steps{grid-template-columns:1fr}
+}
+.mb-single{max-width:620px}
+.mb-cur{display:flex;align-items:center;gap:8px;margin:0 0 30px}
+.mb-cur span{margin-right:6px;color:#5d7186}
+.mb-cur button{padding:8px 22px;border:1px solid #0a1726;background:#fff;color:#0a1726;font-weight:600;cursor:pointer}
+.mb-cur button.on{background:#0a1726;color:#fff}
+.modal .mb-cur{margin:0 0 12px}
+.mb-codemsg{font-size:.9rem;margin:-4px 0 12px;color:#a33}
+.mb-codemsg.ok{color:#2e7d4f}
