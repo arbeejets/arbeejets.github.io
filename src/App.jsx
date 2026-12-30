@@ -21,7 +21,7 @@ const SLIDES = [
   { img: IMG.hero3, title: "Your aircraft, found", text: "Through our worldwide network of dealers, we locate the aircraft that matches your needs." },
 ];
 
-const NAV = [["home", "Home"], ["about", "About us"], ["services", "Our services"], ["contact", "Contact us"]];
+const NAV = [["home", "Home"], ["about", "About us"], ["services", "Our services"], ["membership", "Membership"], ["contact", "Contact us"]];
 
 const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
@@ -44,7 +44,7 @@ function Header() {
     f(); window.addEventListener("scroll", f);
     return () => window.removeEventListener("scroll", f);
   }, []);
-  const nav = (id) => { setOpen(false); go(id); };
+  const nav = (id) => { setOpen(false); if (id === "membership") { window.location.href = "/membership/"; return; } go(id); };
   return (
     <header className={`header ${solid ? "solid" : ""}`}>
       <button className="logo" onClick={() => nav("home")} aria-label="Arbee Jets home">
@@ -286,7 +286,7 @@ function Footer() {
         </div>
         <div>
           <h4>Explore</h4>
-          {NAV.map(([id, l]) => <p key={id}><a href={`#${id}`} onClick={(e) => { e.preventDefault(); go(id); }}>{l}</a></p>)}
+          {NAV.map(([id, l]) => <p key={id}><a href={id === "membership" ? "/membership/" : `#${id}`} onClick={(e) => { if (id === "membership") return; e.preventDefault(); go(id); }}>{l}</a></p>)}
         </div>
       </div>
       <p className="copy">© {new Date().getFullYear()} Arbee Jets. All rights reserved.</p>
