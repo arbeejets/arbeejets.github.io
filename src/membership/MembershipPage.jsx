@@ -28,7 +28,7 @@ const BENEFITS = [
 /* ---------- Helpers ---------- */
 
 const WHATSAPP = "27827955194";
-const NAV = [["/", "Home"], ["/#about", "About us"], ["/#services", "Our services"], ["/membership/", "Membership"], ["/#contact", "Contact us"]];
+const NAV = [["/", "Home"], ["/#about", "About us"], ["/#services", "Our services"], ["/aircraft/range-explorer/", "Range explorer"], ["/membership/", "Membership"], ["/#contact", "Contact us"]];
 const goTo = (href) => { window.location.href = href; };
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 const countryName = (c) => { try { return regionNames.of(c) || c; } catch { return c; } };
