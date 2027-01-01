@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import AirportSearch from "./AirportSearch.jsx";
 import AircraftPicker from "./AircraftPicker.jsx";
 import RangeMap from "./RangeMap.jsx";
 import Comparison from "./Comparison.jsx";
 import Enquiry from "./Enquiry.jsx";
-import { loadAirports } from "./airports.js";
+import { codes, loadAirports } from "./airports.js";
 import aircraft from "./aircraft.json";
-import { COLOURS, nm } from "./geo.js";
+import { COLOURS, distanceNm, nm } from "./geo.js";
 
 const NAV = [["/", "Home"], ["/#about", "About us"], ["/#services", "Our services"], ["/range-explorer/", "Range explorer"], ["/membership/", "Membership"], ["/#contact", "Contact us"]];
 
@@ -27,63 +27,128 @@ function Header() {
   );
 }
 
+const today = () => new Date().toLocaleDateString("en-CA");
+const label = (a) => `${a.name} (${codes(a)})`;
+
 export default function RangeExplorer() {
   const [airports, setAirports] = useState([]);
   const [failed, setFailed] = useState(false);
   const [from, setFrom] = useState(null);
   const [to, setTo] = useState(null);
-  const [picks, setPicks] = useState([{ id: "phenom-300e", c: 0 }]);
+  const [picks, setPicks] = useState([]);
   const [hidden, setHidden] = useState([]);
+  const [round, setRound] = useState(false);
+  const [pax, setPax] = useState(1);
+  const [depart, setDepart] = useState("");
+  const [ret, setRet] = useState("");
+  const [info, setInfo] = useState(null);
+  const [open, setOpen] = useState(true);
+  const [quote, setQuote] = useState(false);
+  const home = useRef(null);
 
   useEffect(() => {
     loadAirports().then((list) => {
+      // Shared links such as ?origin=FAWB&dest=LFPG open with that trip
+      const q = new URLSearchParams(window.location.search);
+      const find = (c) => c && list.find((a) => a.icao === c.toUpperCase() || a.iata === c.toUpperCase());
+      home.current = list.find((a) => a.icao === "FAOR");
       setAirports(list);
-      setFrom((f) => f || list.find((a) => a.icao === "FAOR"));
+      setFrom(find(q.get("origin")) || home.current);
+      setTo(find(q.get("dest")) || null);
     }).catch(() => setFailed(true));
   }, []);
+  useEffect(() => {
+    if (!from) return;
+    const q = new URLSearchParams({ origin: from.icao || from.iata });
+    if (to) q.set("dest", to.icao || to.iata);
+    window.history.replaceState(null, "", `?${q}`);
+  }, [from, to]);
 
   const selected = picks.map((p) => aircraft.find((a) => a.id === p.id)).filter(Boolean);
   const colourOf = (a) => COLOURS[picks.find((p) => p.id === a.id)?.c];
+  const full = picks.length >= COLOURS.length;
   const toggle = (a) => setPicks(picks.some((p) => p.id === a.id) ? picks.filter((p) => p.id !== a.id)
-    : [...picks, { id: a.id, c: COLOURS.findIndex((_, i) => !picks.some((p) => p.c === i)) }]);
-  const rings = selected.filter((a) => !hidden.includes(a.id)).map((a) => ({ ...a, colour: colourOf(a) })).sort((a, b) => b.rangeNm - a.rangeNm);
+    : full ? picks : [...picks, { id: a.id, c: COLOURS.findIndex((_, i) => !picks.some((p) => p.c === i)) }]);
+  const rings = selected.filter((a) => !hidden.includes(a.id)).map((a) => ({ ...a, colour: colourOf(a) }));
+  const distance = from && to ? distanceNm(from, to) : null;
+  // Suggest the shortest-range aircraft that still covers the trip
+  const suggestion = distance == null ? null : [...aircraft].sort((a, b) => a.rangeNm - b.rangeNm).find((a) => a.rangeNm >= distance);
+  const missing = !from ? "Select a departure airport" : !to ? "Select a destination" : !depart ? "Select a departure date"
+    : round && (!ret || ret < depart) ? "Select a return date" : "";
+  const reset = () => { setFrom(home.current); setTo(null); setPicks([]); setHidden([]); setRound(false); setPax(1); setDepart(""); setRet(""); setInfo(null); };
 
   return (
     <div className="rx">
       <Header />
-      <main>
-        <div className="rx-intro">
+      <main className="rx-stage">
+        <RangeMap airports={airports} from={from} to={to} rings={rings} onAirport={setInfo} />
+        <div className={`rx-side ${open ? "" : "shut"}`}>
           <h1>Explore Aircraft Range</h1>
-          <p>Discover which aircraft can take you further. Select your departure airport, explore available aircraft and visualise their potential reach across the globe.</p>
-        </div>
-        {failed && <p role="alert">Airport data could not load. Check your connection and refresh the page.</p>}
-        <div className="rx-tool">
-          <aside>
-            <AirportSearch label="Departure airport" airports={airports} value={from} onChange={setFrom} />
-            <AirportSearch label="Destination (optional)" airports={airports} value={to} onChange={setTo} />
-            <h2>Aircraft <small>up to {COLOURS.length}</small></h2>
-            <AircraftPicker selected={selected} colourOf={colourOf} onToggle={toggle} full={picks.length >= COLOURS.length} />
-          </aside>
-          <div>
-            <RangeMap airports={airports} from={from} to={to} rings={rings} onFrom={setFrom} onTo={setTo} />
-            <ul className="rx-legend">
-              {selected.map((a) => (
-                <li key={a.id}><button aria-pressed={!hidden.includes(a.id)}
-                  onClick={() => setHidden(hidden.includes(a.id) ? hidden.filter((x) => x !== a.id) : [...hidden, a.id])}>
-                  <i style={{ background: colourOf(a) }} />{a.name} {nm(a.rangeNm)}{hidden.includes(a.id) ? " (hidden)" : ""}
-                </button></li>
-              ))}
-            </ul>
-            <section aria-live="polite"><Comparison from={from} to={to} selected={selected} /></section>
+          <div className="rx-panel">
+            <div className="rx-body">
+              {failed && <p role="alert">Airport data could not load. Check your connection and refresh the page.</p>}
+              <details open><summary>Trip details</summary>
+                <AirportSearch label="Departure" airports={airports} value={from} onChange={setFrom} />
+                <AirportSearch label="Destination" airports={airports} value={to} onChange={setTo} />
+                {distance != null && <p>Distance: <b>{nm(distance)}</b></p>}
+                <div className="rx-row">
+                  <div className="rx-seg" role="group" aria-label="Trip type">
+                    <button aria-pressed={!round} onClick={() => setRound(false)}>One way</button>
+                    <button aria-pressed={round} onClick={() => setRound(true)}>Round trip</button>
+                  </div>
+                  <label>Passengers<input type="number" min="1" max="200" value={pax} onChange={(e) => setPax(e.target.value)} /></label>
+                </div>
+                <div className="rx-row">
+                  <label>Departure date<input type="date" min={today()} value={depart} onChange={(e) => setDepart(e.target.value)} /></label>
+                  {round && <label>Return date<input type="date" min={depart || today()} value={ret} onChange={(e) => setRet(e.target.value)} /></label>}
+                </div>
+              </details>
+              <details open><summary>Aircraft information</summary>
+                {distance != null && (
+                  <div className="rx-suggest">
+                    {suggestion ? (
+                      <>
+                        <span>Suggested for your trip</span>
+                        <b>{suggestion.category}</b>
+                        <button className="rx-gold" disabled={selected.includes(suggestion) || full} onClick={() => toggle(suggestion)}>
+                          {selected.includes(suggestion) ? "Plotted" : `Plot the ${suggestion.maker} ${suggestion.name}`}
+                        </button>
+                      </>
+                    ) : <span>No listed aircraft covers this distance nonstop. Plan on a fuel stop.</span>}
+                  </div>
+                )}
+                <h2>Comparison <small>{selected.length} / {COLOURS.length}</small></h2>
+                <Comparison selected={selected} distance={distance} colourOf={colourOf} hidden={hidden} onRemove={toggle}
+                  onHide={(id) => setHidden(hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id])} />
+                <AircraftPicker selected={selected} colourOf={colourOf} onToggle={toggle} full={full} />
+              </details>
+              <p className="rx-note">Ranges are indicative published maximums. Payload, fuel reserves, weather and wind, temperature and altitude, alternate airports, configuration, operating limits and regulations all affect what is possible. The operating charter provider must confirm every journey.</p>
+            </div>
+            <div className="rx-foot">
+              <span>{missing}</span>
+              <button className="rx-link" onClick={reset}>Reset</button>
+              <button className="rx-gold" disabled={!!missing} onClick={() => setQuote(true)}>Request a Quote</button>
+            </div>
           </div>
         </div>
-        <p className="rx-note">Range figures are indicative published maximums, usually with few passengers and ideal conditions. Payload, fuel reserves, weather and wind, temperature and altitude, alternate airports, aircraft configuration, runway limits and regulations all affect what is possible. A destination inside a ring does not mean the flight can be operated. The operating charter provider must confirm every journey. Models shown are for exploration and are subject to availability.</p>
-        <section className="rx-cta">
-          <h2>Arrange this charter</h2>
-          <p>Tell us your trip and Arbee Jets will come back to you about suitable aircraft.</p>
-          <Enquiry from={from} to={to} selected={selected} />
-        </section>
+        <button className={`rx-collapse ${open ? "" : "shut"}`} onClick={() => setOpen(!open)} aria-label={open ? "Hide panel" : "Show panel"}>{open ? "‹" : "›"}</button>
+        {info && (
+          <div className="rx-info">
+            <button className="rx-x" onClick={() => setInfo(null)} aria-label="Close">×</button>
+            {info.ring ? <p><b>{info.ring.maker} {info.ring.name}</b><br />Range boundary: {nm(info.ring.rangeNm)}</p> : (
+              <>
+                <p><b>{info.airport.name}</b><br />{[info.airport.city, info.airport.country].filter(Boolean).join(", ")}<br />{codes(info.airport)}</p>
+                <button onClick={() => { setFrom(info.airport); setInfo(null); }}>Depart from here</button>
+                <button onClick={() => { setTo(info.airport); setInfo(null); }}>Fly to here</button>
+              </>
+            )}
+          </div>
+        )}
       </main>
+      {quote && <Enquiry onClose={() => setQuote(false)} trip={{
+        from: label(from), to: label(to), depart, ret: round ? ret : "", pax,
+        type: `${round ? "Round trip" : "One way"} (Range Explorer${selected.length ? `: ${selected.map((a) => a.name).join(", ")}` : ""})`,
+      }} />}
       <footer>
         <div className="wrap foot-grid">
           <div><h4>Who we are</h4><p>Arbee Jets is an independent aircraft acquisition and private charter company.</p></div>

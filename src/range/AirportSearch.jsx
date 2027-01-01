@@ -30,8 +30,7 @@ export default function AirportSearch({ label, airports, value, onChange }) {
       )}
       {value && (
         <p className="rx-chosen">
-          <b>{value.name}</b><br />{[value.city, value.country].filter(Boolean).join(", ")} · {codes(value)}<br />
-          {value.lat.toFixed(3)}°, {value.lon.toFixed(3)}°
+          <b>{value.name}</b><br />{[value.city, value.country].filter(Boolean).join(", ")} · {codes(value)}
           <button type="button" onClick={() => onChange(null)}>Remove</button>
         </p>
       )}

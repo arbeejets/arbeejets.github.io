@@ -1,24 +1,26 @@
-import { distanceNm, nm } from "./geo.js";
-import { codes } from "./airports.js";
+import { nm } from "./geo.js";
 
-export default function Comparison({ from, to, selected }) {
-  if (!from || !to) return <p className="rx-hint">Choose a departure airport and a destination to compare the distance with each aircraft’s range.</p>;
-  const d = distanceNm(from, to);
+export default function Comparison({ selected, distance, colourOf, hidden, onHide, onRemove }) {
+  if (!selected.length) return <p className="rx-muted">Choose aircraft below to plot and compare their range.</p>;
   return (
-    <>
-      <h2>{from.city || from.name} to {to.city || to.name}</h2>
-      <p>{from.name} ({codes(from)}) to {to.name} ({codes(to)}). Great-circle distance: <b>{nm(d)}</b>.</p>
-      {!selected.length ? <p className="rx-hint">Select at least one aircraft.</p> : (
-        <div className="rx-scroll"><table>
-          <thead><tr><th>Aircraft</th><th>Published range</th><th>Remaining</th><th>Result</th></tr></thead>
-          <tbody>{selected.map((a) => (
-            <tr key={a.id}>
-              <td>{a.maker} {a.name}</td><td>{nm(a.rangeNm)}</td><td>{d <= a.rangeNm ? nm(a.rangeNm - d) : `${nm(d - a.rangeNm)} short`}</td>
-              <td className={d <= a.rangeNm ? "ok" : "no"}>{d <= a.rangeNm ? "Theoretically within range" : "Exceeds range: fuel stop or another aircraft may be needed"}</td>
-            </tr>
-          ))}</tbody>
-        </table></div>
-      )}
-    </>
+    <ul className="rx-compare">
+      {selected.map((a) => {
+        const off = hidden.includes(a.id);
+        const ok = distance != null && distance <= a.rangeNm;
+        return (
+          <li key={a.id} style={{ borderLeftColor: colourOf(a) }}>
+            <b>{a.maker} {a.name}</b>
+            <span>{a.category}, published range {nm(a.rangeNm)}</span>
+            {distance != null && (
+              <span className={ok ? "ok" : "no"}>
+                {ok ? `Theoretically within range, ${nm(a.rangeNm - distance)} remaining` : `Exceeds range by ${nm(distance - a.rangeNm)}. A fuel stop or another aircraft may be needed.`}
+              </span>
+            )}
+            <button onClick={() => onHide(a.id)}>{off ? "Show ring" : "Hide ring"}</button>
+            <button onClick={() => onRemove(a)}>Remove</button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
