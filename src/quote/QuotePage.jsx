@@ -3,7 +3,7 @@ import BookingBar from "../BookingBar.jsx";
 
 /* The same four photos as the home page slideshow */
 const PHOTOS = ["/images/hero-jet-sunset.jpg", "/images/hero-handshake-tarmac.jpg", "/images/hero-private-charter.jpg", "/images/hero-global-flight.jpg"];
-const NAV = [["/", "Home"], ["/#about", "About us"], ["/#services", "Our services"], ["/membership/", "Membership"], ["/#contact", "Contact us"]];
+const NAV = [["/", "Home"], ["/#about", "About us"], ["/#services", "Our services"], ["/aircraft/range-explorer/", "Range explorer"], ["/membership/", "Membership"], ["/#contact", "Contact us"]];
 const goTo = (href) => { window.location.href = href; };
 
 function Slide({ src, n, on }) {
