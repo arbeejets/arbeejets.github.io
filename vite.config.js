@@ -12,7 +12,7 @@ export default defineConfig({
         quote: fileURLToPath(new URL("./request-a-quote/index.html", import.meta.url)),
         membership: fileURLToPath(new URL("./membership/index.html", import.meta.url)),
         referrals: fileURLToPath(new URL("./referrals/index.html", import.meta.url)),
-        range: fileURLToPath(new URL("./aircraft/range-explorer/index.html", import.meta.url)),
+        range: fileURLToPath(new URL("./range-explorer/index.html", import.meta.url)),
         crm: fileURLToPath(new URL("./crm/index.html", import.meta.url)),
       },
     },

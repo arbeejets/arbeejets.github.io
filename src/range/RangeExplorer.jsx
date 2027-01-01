@@ -8,7 +8,7 @@ import { loadAirports } from "./airports.js";
 import aircraft from "./aircraft.json";
 import { COLOURS, nm } from "./geo.js";
 
-const NAV = [["/", "Home"], ["/#about", "About us"], ["/#services", "Our services"], ["/aircraft/range-explorer/", "Range explorer"], ["/membership/", "Membership"], ["/#contact", "Contact us"]];
+const NAV = [["/", "Home"], ["/#about", "About us"], ["/#services", "Our services"], ["/range-explorer/", "Range explorer"], ["/membership/", "Membership"], ["/#contact", "Contact us"]];
 
 function Header() {
   const [open, setOpen] = useState(false);
