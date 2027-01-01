@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import AirportSearch from "./AirportSearch.jsx";
 import AircraftPicker from "./AircraftPicker.jsx";
 import RangeMap from "./RangeMap.jsx";
@@ -38,31 +38,16 @@ export default function RangeExplorer() {
   const [picks, setPicks] = useState([]);
   const [hidden, setHidden] = useState([]);
   const [round, setRound] = useState(false);
-  const [pax, setPax] = useState(1);
+  const [pax, setPax] = useState("");
   const [depart, setDepart] = useState("");
   const [ret, setRet] = useState("");
   const [info, setInfo] = useState(null);
   const [open, setOpen] = useState(true);
   const [quote, setQuote] = useState(false);
-  const home = useRef(null);
 
   useEffect(() => {
-    loadAirports().then((list) => {
-      // Shared links such as ?origin=FAWB&dest=LFPG open with that trip
-      const q = new URLSearchParams(window.location.search);
-      const find = (c) => c && list.find((a) => a.icao === c.toUpperCase() || a.iata === c.toUpperCase());
-      home.current = list.find((a) => a.icao === "FAOR");
-      setAirports(list);
-      setFrom(find(q.get("origin")) || home.current);
-      setTo(find(q.get("dest")) || null);
-    }).catch(() => setFailed(true));
+    loadAirports().then(setAirports).catch(() => setFailed(true));
   }, []);
-  useEffect(() => {
-    if (!from) return;
-    const q = new URLSearchParams({ origin: from.icao || from.iata });
-    if (to) q.set("dest", to.icao || to.iata);
-    window.history.replaceState(null, "", `?${q}`);
-  }, [from, to]);
 
   const selected = picks.map((p) => aircraft.find((a) => a.id === p.id)).filter(Boolean);
   const colourOf = (a) => COLOURS[picks.find((p) => p.id === a.id)?.c];
@@ -73,9 +58,9 @@ export default function RangeExplorer() {
   const distance = from && to ? distanceNm(from, to) : null;
   // Suggest the shortest-range aircraft that still covers the trip
   const suggestion = distance == null ? null : [...aircraft].sort((a, b) => a.rangeNm - b.rangeNm).find((a) => a.rangeNm >= distance);
-  const missing = !from ? "Select a departure airport" : !to ? "Select a destination" : !depart ? "Select a departure date"
+  const missing = !from ? "Select a departure airport" : !to ? "Select a destination" : !(pax >= 1) ? "Enter the number of passengers" : !depart ? "Select a departure date"
     : round && (!ret || ret < depart) ? "Select a return date" : "";
-  const reset = () => { setFrom(home.current); setTo(null); setPicks([]); setHidden([]); setRound(false); setPax(1); setDepart(""); setRet(""); setInfo(null); };
+  const reset = () => { setFrom(null); setTo(null); setPicks([]); setHidden([]); setRound(false); setPax(""); setDepart(""); setRet(""); setInfo(null); };
 
   return (
     <div className="rx">
