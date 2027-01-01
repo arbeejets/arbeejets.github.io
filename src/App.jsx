@@ -21,7 +21,7 @@ const SLIDES = [
   { img: IMG.hero3, title: "Your aircraft, found", text: "Through our worldwide network of dealers, we locate the aircraft that matches your needs." },
 ];
 
-const NAV = [["home", "Home"], ["about", "About us"], ["services", "Our services"], ["membership", "Membership"], ["contact", "Contact us"]];
+const NAV = [["home", "Home"], ["about", "About us"], ["services", "Our services"], ["membership", "Membership"], ["contact", "Contact us"], ["range", "Range explorer"]];
 
 const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
@@ -44,7 +44,7 @@ function Header() {
     f(); window.addEventListener("scroll", f);
     return () => window.removeEventListener("scroll", f);
   }, []);
-  const nav = (id) => { setOpen(false); if (id === "membership") { window.location.href = "/membership/"; return; } go(id); };
+  const nav = (id) => { setOpen(false); if (id === "range") { window.location.href = "/range-explorer/"; return; } if (id === "membership") { window.location.href = "/membership/"; return; } go(id); };
   return (
     <header className={`header ${solid ? "solid" : ""}`}>
       <button className="logo" onClick={() => nav("home")} aria-label="Arbee Jets home">
